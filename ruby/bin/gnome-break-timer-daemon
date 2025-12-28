@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# GNOME Break Timer Daemon
+#
+# Copyright 2020-2021 Dylan McCall <dylan@dylanmccall.ca>
+# Ruby port Copyright 2024
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require 'gi'
+
+# Initialize GI
+GI.require_version('Gtk', '4.0')
+GI.require_version('Adw', '1')
+
+Gtk = GI.load('Gtk', '4.0')
+Adw = GI.load('Adw', '1')
+GLib = GI.load('GLib')
+
+# Add lib directory to load path
+lib_path = File.expand_path('../lib', __dir__)
+$LOAD_PATH.unshift(lib_path) unless $LOAD_PATH.include?(lib_path)
+
+require 'break_timer'
+
+# Initialize Adwaita
+Adw.init
+
+# Create and run the daemon application
+app = BreakTimer::Daemon::Application.new
+exit_status = app.run(ARGV)
+exit(exit_status)
